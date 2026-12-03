@@ -22,6 +22,25 @@ def client():
 
 
 @pytest.fixture
+def clean_state():
+    """Reset the in-memory purchase orders and tasks around a test.
+
+    The API stores created records in module-level lists, so without this a
+    test that creates a PO or task would leak into every later test.
+    """
+    import main
+
+    po_snapshot = list(main.purchase_orders)
+    task_snapshot = list(main.tasks)
+    next_id_snapshot = main._next_task_id
+    yield
+    # Mutate in place: main.purchase_orders is the same list object mock_data exports
+    main.purchase_orders[:] = po_snapshot
+    main.tasks[:] = task_snapshot
+    main._next_task_id = next_id_snapshot
+
+
+@pytest.fixture
 def sample_inventory_item():
     """Sample inventory item for testing."""
     return {
